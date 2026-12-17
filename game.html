@@ -1,0 +1,1018 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sasikar Bike Racing</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #080b12;
+    color: white;
+    text-align: center;
+}
+
+.page {
+    display: none;
+    min-height: 100vh;
+    padding: 25px 15px;
+}
+
+.active {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.box {
+    background: #151c2b;
+    padding: 30px;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 0 25px #00d9ff55;
+}
+
+h1 {
+    color: cyan;
+    margin-bottom: 20px;
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin: 9px 0;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background: #080b12;
+    color: white;
+    font-size: 16px;
+}
+
+button {
+    padding: 13px 20px;
+    margin: 8px;
+    border: none;
+    border-radius: 8px;
+    background: cyan;
+    color: #061018;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: white;
+}
+
+.developer {
+    margin-top: 25px;
+    font-size: 13px;
+    color: white;
+    letter-spacing: 1px;
+    line-height: 2;
+}
+
+.developer span {
+    display: block;
+    color: cyan;
+    font-size: 17px;
+    font-weight: bold;
+    text-shadow: 0 0 12px cyan;
+}
+
+#gamePage {
+    padding: 0;
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+}
+
+#game {
+    width: 100%;
+    height: 100vh;
+    display: block;
+}
+
+#hud {
+    position: absolute;
+    top: 12px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 5;
+    font-weight: bold;
+    text-shadow: 0 2px 5px black;
+}
+
+#hud div {
+    background: #0009;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+#gameOver {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: #000b;
+    z-index: 10;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+#gameOver h1 {
+    color: red;
+    font-size: 40px;
+}
+
+#controls {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    z-index: 6;
+}
+
+#controls button {
+    width: 65px;
+    height: 55px;
+    font-size: 22px;
+    background: #ffffffbb;
+}
+
+#nitroButton {
+    background: orange !important;
+}
+
+.small {
+    font-size: 13px;
+    color: #bbb;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+
+<section id="loginPage" class="page active">
+
+<div class="box">
+
+<h1>🏍 SASIKAR RACING</h1>
+<h2>Player Login</h2>
+
+<input id="playerName" type="text" placeholder="Enter your full name">
+
+<input id="username" type="text" placeholder="Create username">
+
+<input id="phone" type="tel" placeholder="Phone number with country code">
+
+<div id="recaptcha-container"></div>
+
+<button onclick="sendOTP()">SEND OTP</button>
+
+<p id="loginMessage"></p>
+
+<p class="developer">
+    THIS GAME IS DEVELOPED BY
+    <span>TALLAPAKA SASIKARREDDY</span>
+</p>
+
+</div>
+</section>
+
+
+<!-- OTP PAGE -->
+
+<section id="otpPage" class="page">
+
+<div class="box">
+
+<h1>OTP Verification</h1>
+
+<p>Enter the SMS OTP sent to your phone.</p>
+
+<input id="otp" type="text" placeholder="Enter OTP">
+
+<button onclick="verifyOTP()">VERIFY OTP</button>
+
+<p id="otpMessage"></p>
+
+</div>
+</section>
+
+
+<!-- HOME PAGE -->
+
+<section id="homePage" class="page">
+
+<div class="box">
+
+<h1>🏁 SASIKAR RACING</h1>
+
+<h2 id="welcome"></h2>
+
+<label>Select Bike Colour</label>
+
+<select id="bikeColor">
+    <option value="red">Red</option>
+    <option value="blue">Blue</option>
+    <option value="green">Green</option>
+    <option value="yellow">Yellow</option>
+    <option value="black">Black</option>
+    <option value="white">White</option>
+</select>
+
+<label>Select Climate</label>
+
+<select id="climate">
+    <option value="day">Sunny Day ☀️</option>
+    <option value="night">Night 🌙</option>
+    <option value="rain">Rainy 🌧️</option>
+</select>
+
+<h2>🏆 Best Score: <span id="bestScore">0</span></h2>
+<h2>🪙 Coins: <span id="totalCoins">0</span></h2>
+
+<button onclick="startGame()">START RACE</button>
+
+</div>
+</section>
+
+
+<!-- GAME PAGE -->
+
+<section id="gamePage" class="page">
+
+<canvas id="game"></canvas>
+
+<div id="hud">
+    <div>🏁 Score: <span id="score">0</span></div>
+    <div>🪙 Coins: <span id="coins">0</span></div>
+    <div>⚡ Speed: <span id="speed">0</span></div>
+    <div>🏆 Best: <span id="highScore">0</span></div>
+</div>
+
+<div id="controls">
+    <button id="leftButton">⬅</button>
+    <button id="nitroButton">⚡</button>
+    <button id="rightButton">➡</button>
+</div>
+
+<div id="gameOver">
+
+    <h1>GAME OVER</h1>
+
+    <h2>Score: <span id="finalScore">0</span></h2>
+
+    <h2>Coins: <span id="finalCoins">0</span></h2>
+
+    <button onclick="restartGame()">RESTART</button>
+
+    <button onclick="goHome()">HOME</button>
+
+</div>
+
+</section>
+
+
+<script type="module">
+
+// FIREBASE IMPORTS
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+    getAuth,
+    RecaptchaVerifier,
+    signInWithPhoneNumber
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+
+// ADD YOUR FIREBASE CONFIGURATION HERE
+
+const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+let confirmationResult;
+
+
+// PAGE NAVIGATION
+
+function showPage(id) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+}
+
+let player = {};
+
+
+// SEND OTP
+
+window.sendOTP = async function() {
+
+    const name = document.getElementById("playerName").value.trim();
+    const username = document.getElementById("username").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+
+    if (!name || !username || !phone) {
+        alert("Please fill all details");
+        return;
+    }
+
+    if (!phone.startsWith("+")) {
+        alert("Enter phone number with country code, e.g. +91XXXXXXXXXX");
+        return;
+    }
+
+    player = { name, username, phone };
+
+    try {
+
+        window.recaptchaVerifier = new RecaptchaVerifier(
+            auth,
+            "recaptcha-container",
+            { size: "invisible" }
+        );
+
+        await window.recaptchaVerifier.render();
+
+        confirmationResult = await signInWithPhoneNumber(
+            auth,
+            phone,
+            window.recaptchaVerifier
+        );
+
+        document.getElementById("loginMessage").innerText =
+            "OTP sent successfully!";
+
+        showPage("otpPage");
+
+    } catch(error) {
+
+        document.getElementById("loginMessage").innerText =
+            error.message;
+
+        if (window.recaptchaVerifier) {
+            window.recaptchaVerifier.clear();
+            window.recaptchaVerifier = null;
+        }
+    }
+};
+
+
+// VERIFY OTP
+
+window.verifyOTP = async function() {
+
+    const otp = document.getElementById("otp").value.trim();
+
+    if (!otp) {
+        alert("Enter OTP");
+        return;
+    }
+
+    try {
+
+        await confirmationResult.confirm(otp);
+
+        localStorage.setItem("playerName", player.name);
+        localStorage.setItem("username", player.username);
+
+        document.getElementById("welcome").innerText =
+            "Welcome " + player.username;
+
+        showPage("homePage");
+
+        updateHomeStats();
+
+    } catch(error) {
+
+        document.getElementById("otpMessage").innerText =
+            "Invalid OTP. Please try again.";
+
+    }
+};
+
+
+// GAME VARIABLES
+
+let scene, camera, renderer;
+let bike, road;
+let obstacles = [];
+let coinObjects = [];
+let roadLines = [];
+
+let score = 0;
+let coins = 0;
+let speed = 0.5;
+let nitro = false;
+let gameRunning = false;
+
+let playerX = 0;
+let lastObstacle = 0;
+let lastCoin = 0;
+
+let bikeColor = "red";
+let climate = "day";
+
+let highScore = Number(localStorage.getItem("highScore") || 0);
+let totalCoins = Number(localStorage.getItem("totalCoins") || 0);
+
+const lanePositions = [-3, 0, 3];
+
+
+// UPDATE HOME STATS
+
+function updateHomeStats() {
+
+    document.getElementById("bestScore").innerText = highScore;
+    document.getElementById("totalCoins").innerText = totalCoins;
+
+}
+
+
+// CREATE BIKE
+
+function createBike() {
+
+    const group = new THREE.Group();
+
+    const color = new THREE.Color(bikeColor);
+
+    const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.7, 0.5, 1.5),
+        new THREE.MeshStandardMaterial({ color })
+    );
+
+    body.position.y = 0.8;
+    group.add(body);
+
+    const seat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.2, 0.6),
+        new THREE.MeshStandardMaterial({ color: 0x111111 })
+    );
+
+    seat.position.set(0, 1.15, 0.1);
+    group.add(seat);
+
+    const wheelMaterial = new THREE.MeshStandardMaterial({
+        color: 0x111111
+    });
+
+    function addWheel(z) {
+
+        const wheel = new THREE.Mesh(
+            new THREE.TorusGeometry(0.4, 0.12, 8, 20),
+            wheelMaterial
+        );
+
+        wheel.rotation.y = Math.PI / 2;
+        wheel.position.set(0, 0.4, z);
+        group.add(wheel);
+    }
+
+    addWheel(-0.6);
+    addWheel(0.6);
+
+    const handle = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.08, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0xcccccc })
+    );
+
+    handle.position.set(0, 1.2, -0.5);
+    group.add(handle);
+
+    return group;
+}
+
+
+// CREATE ROAD
+
+function createRoad() {
+
+    const roadGeometry = new THREE.BoxGeometry(10, 0.2, 200);
+
+    const roadMaterial = new THREE.MeshStandardMaterial({
+        color: 0x333333
+    });
+
+    road = new THREE.Mesh(roadGeometry, roadMaterial);
+
+    road.position.y = -0.1;
+    road.position.z = -50;
+
+    scene.add(road);
+
+
+    // ROAD LINES
+
+    for (let z = -145; z < 50; z += 10) {
+
+        const line = new THREE.Mesh(
+            new THREE.BoxGeometry(0.12, 0.03, 4),
+            new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+
+        line.position.set(0, 0.02, z);
+
+        scene.add(line);
+        roadLines.push(line);
+    }
+
+
+    // GRASS
+
+    const grass = new THREE.Mesh(
+        new THREE.BoxGeometry(200, 0.1, 200),
+        new THREE.MeshStandardMaterial({ color: 0x226622 })
+    );
+
+    grass.position.set(0, -0.25, -50);
+
+    scene.add(grass);
+}
+
+
+// CREATE TRAFFIC CAR
+
+function createCar(x, z) {
+
+    const group = new THREE.Group();
+
+    const body = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 1, 2.5),
+        new THREE.MeshStandardMaterial({
+            color: Math.random() * 0xffffff
+        })
+    );
+
+    body.position.y = 0.7;
+    group.add(body);
+
+    const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 0.6, 1.2),
+        new THREE.MeshStandardMaterial({ color: 0x222222 })
+    );
+
+    roof.position.y = 1.4;
+    group.add(roof);
+
+    group.position.set(x, 0, z);
+
+    scene.add(group);
+
+    obstacles.push(group);
+}
+
+
+// CREATE COIN
+
+function createCoin(x, z) {
+
+    const coin = new THREE.Mesh(
+        new THREE.TorusGeometry(0.35, 0.1, 8, 20),
+        new THREE.MeshStandardMaterial({
+            color: 0xffd700,
+            metalness: 0.8
+        })
+    );
+
+    coin.position.set(x, 1, z);
+
+    scene.add(coin);
+
+    coinObjects.push(coin);
+}
+
+
+// CLIMATE SETTINGS
+
+function setClimate() {
+
+    if (climate === "night") {
+
+        scene.background = new THREE.Color(0x050515);
+        scene.fog = new THREE.Fog(0x050515, 30, 120);
+
+    } else if (climate === "rain") {
+
+        scene.background = new THREE.Color(0x555d68);
+        scene.fog = new THREE.Fog(0x555d68, 30, 120);
+
+    } else {
+
+        scene.background = new THREE.Color(0x87ceeb);
+        scene.fog = new THREE.Fog(0x87ceeb, 40, 150);
+
+    }
+
+}
+
+
+// START GAME
+
+window.startGame = function() {
+
+    bikeColor = document.getElementById("bikeColor").value;
+    climate = document.getElementById("climate").value;
+
+    score = 0;
+    coins = 0;
+    speed = 0.5;
+    playerX = 0;
+
+    obstacles = [];
+    coinObjects = [];
+    roadLines = [];
+
+    showPage("gamePage");
+
+    document.getElementById("gameOver").style.display = "none";
+
+    initGame();
+
+};
+
+
+// INITIALIZE 3D GAME
+
+function initGame() {
+
+    const canvas = document.getElementById("game");
+
+    scene = new THREE.Scene();
+
+    camera = new THREE.PerspectiveCamera(
+        65,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        500
+    );
+
+    camera.position.set(0, 6, 10);
+    camera.lookAt(0, 1, -10);
+
+    renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true
+    });
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+    const light = new THREE.DirectionalLight(0xffffff, 2);
+    light.position.set(5, 10, 5);
+    scene.add(light);
+
+    setClimate();
+
+    createRoad();
+
+    bike = createBike();
+
+    bike.position.set(0, 0, 3);
+
+    scene.add(bike);
+
+    gameRunning = true;
+
+    lastObstacle = 0;
+    lastCoin = 0;
+
+    animate();
+}
+
+
+// GAME LOOP
+
+function animate() {
+
+    if (!gameRunning) return;
+
+    requestAnimationFrame(animate);
+
+    const now = performance.now();
+
+    let currentSpeed = nitro ? speed * 2 : speed;
+
+    // ROAD MOVEMENT
+
+    roadLines.forEach(line => {
+
+        line.position.z += currentSpeed;
+
+        if (line.position.z > 10) {
+            line.position.z -= 200;
+        }
+
+    });
+
+
+    // TRAFFIC GENERATION
+
+    if (now - lastObstacle > 1300) {
+
+        const lane = lanePositions[
+            Math.floor(Math.random() * lanePositions.length)
+        ];
+
+        createCar(lane, -100);
+
+        lastObstacle = now;
+
+    }
+
+
+    // COIN GENERATION
+
+    if (now - lastCoin > 1800) {
+
+        const lane = lanePositions[
+            Math.floor(Math.random() * lanePositions.length)
+        ];
+
+        createCoin(lane, -100);
+
+        lastCoin = now;
+
+    }
+
+
+    // MOVE TRAFFIC
+
+    obstacles.forEach((car, index) => {
+
+        car.position.z += currentSpeed;
+
+        if (car.position.z > 12) {
+
+            scene.remove(car);
+            obstacles.splice(index, 1);
+
+            score += 10;
+
+        }
+
+        // COLLISION DETECTION
+
+        const distanceX = Math.abs(car.position.x - bike.position.x);
+        const distanceZ = Math.abs(car.position.z - bike.position.z);
+
+        if (distanceX < 1.3 && distanceZ < 1.7) {
+            endGame();
+        }
+
+    });
+
+
+    // MOVE COINS
+
+    coinObjects.forEach((coin, index) => {
+
+        coin.position.z += currentSpeed;
+
+        coin.rotation.y += 0.08;
+
+        if (coin.position.z > 12) {
+
+            scene.remove(coin);
+            coinObjects.splice(index, 1);
+
+        }
+
+        const dx = Math.abs(coin.position.x - bike.position.x);
+        const dz = Math.abs(coin.position.z - bike.position.z);
+
+        if (dx < 1 && dz < 1.5) {
+
+            coins++;
+
+            scene.remove(coin);
+            coinObjects.splice(index, 1);
+
+        }
+
+    });
+
+
+    // BIKE MOVEMENT
+
+    bike.position.x = THREE.MathUtils.lerp(
+        bike.position.x,
+        playerX,
+        0.2
+    );
+
+
+    // SCORE AND SPEED
+
+    score += 0.05;
+
+    speed = Math.min(1.5, speed + 0.0002);
+
+    document.getElementById("score").innerText =
+        Math.floor(score);
+
+    document.getElementById("coins").innerText =
+        coins;
+
+    document.getElementById("speed").innerText =
+        Math.floor(currentSpeed * 100);
+
+    document.getElementById("highScore").innerText =
+        highScore;
+
+    renderer.render(scene, camera);
+
+}
+
+
+// KEYBOARD CONTROLS
+
+document.addEventListener("keydown", function(event) {
+
+    if (!gameRunning) return;
+
+    if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+        playerX = Math.max(-3, playerX - 3);
+    }
+
+    if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+        playerX = Math.min(3, playerX + 3);
+    }
+
+    if (event.code === "Space") {
+        nitro = true;
+        event.preventDefault();
+    }
+
+});
+
+document.addEventListener("keyup", function(event) {
+
+    if (event.code === "Space") {
+        nitro = false;
+    }
+
+});
+
+
+// MOBILE CONTROLS
+
+function moveLeft() {
+    if (gameRunning) {
+        playerX = Math.max(-3, playerX - 3);
+    }
+}
+
+function moveRight() {
+    if (gameRunning) {
+        playerX = Math.min(3, playerX + 3);
+    }
+}
+
+const leftButton = document.getElementById("leftButton");
+const rightButton = document.getElementById("rightButton");
+const nitroButton = document.getElementById("nitroButton");
+
+leftButton.addEventListener("click", moveLeft);
+rightButton.addEventListener("click", moveRight);
+
+nitroButton.addEventListener("pointerdown", () => {
+    nitro = true;
+});
+
+nitroButton.addEventListener("pointerup", () => {
+    nitro = false;
+});
+
+nitroButton.addEventListener("pointerleave", () => {
+    nitro = false;
+});
+
+
+// GAME OVER
+
+function endGame() {
+
+    if (!gameRunning) return;
+
+    gameRunning = false;
+
+    const final = Math.floor(score);
+
+    if (final > highScore) {
+        highScore = final;
+        localStorage.setItem("highScore", highScore);
+    }
+
+    totalCoins += coins;
+
+    localStorage.setItem("totalCoins", totalCoins);
+
+    document.getElementById("finalScore").innerText = final;
+    document.getElementById("finalCoins").innerText = coins;
+
+    document.getElementById("gameOver").style.display = "flex";
+
+}
+
+
+// RESTART
+
+window.restartGame = function() {
+
+    if (renderer) {
+        renderer.dispose();
+    }
+
+    scene = null;
+
+    obstacles = [];
+    coinObjects = [];
+    roadLines = [];
+
+    startGame();
+
+};
+
+
+// HOME
+
+window.goHome = function() {
+
+    gameRunning = false;
+
+    if (renderer) {
+        renderer.dispose();
+    }
+
+    updateHomeStats();
+
+    showPage("homePage");
+
+};
+
+
+// WINDOW RESIZE
+
+window.addEventListener("resize", function() {
+
+    if (!camera || !renderer) return;
+
+    camera.aspect = window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+});
+
+</script>
+
+</body>
+</html>
